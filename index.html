@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lockit — Criptografia no Navegador</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"
+          integrity="sha512-a+SUDuwNzXDvz4XrIcXHuCf089/iJAoN4lmrXJg18XnduKK6YlDHNRalv4yd1N40OKI80tFidF+rqTFKGPoWFQ=="
+          crossorigin="anonymous" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="container">
+
+    <header>
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <h1>Lockit</h1>
+      </div>
+      <p class="subtitle">Criptografia no navegador — nenhum dado sai do seu dispositivo</p>
+    </header>
+
+    <main>
+      <form id="main-form" novalidate>
+
+        <!-- Action -->
+        <fieldset class="toggle-group">
+          <legend>Ação</legend>
+          <div class="toggle-pill">
+            <input type="radio" name="action" id="action-encrypt" value="encrypt" checked />
+            <label for="action-encrypt">Criptografar</label>
+            <input type="radio" name="action" id="action-decrypt" value="decrypt" />
+            <label for="action-decrypt">Descriptografar</label>
+          </div>
+        </fieldset>
+
+        <!-- Data type -->
+        <fieldset class="toggle-group">
+          <legend>Tipo de dado</legend>
+          <div class="toggle-pill">
+            <input type="radio" name="datatype" id="datatype-text" value="text" checked />
+            <label for="datatype-text">Texto</label>
+            <input type="radio" name="datatype" id="datatype-file" value="file" />
+            <label for="datatype-file">Arquivo</label>
+          </div>
+        </fieldset>
+
+        <div class="divider"></div>
+
+        <!-- Algorithm -->
+        <div class="field">
+          <label for="algorithm">Algoritmo</label>
+          <select id="algorithm" name="algorithm">
+            <option value="aes-gcm" selected>AES-GCM 256 (recomendado)</option>
+            <optgroup label="Legados — menos seguros">
+              <option value="aes-cbc">AES-CBC (legado)</option>
+              <option value="tripledes">TripleDES (legado)</option>
+              <option value="rabbit">Rabbit (legado)</option>
+            </optgroup>
+          </select>
+          <div class="algo-warning hidden" id="algo-warning" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <span id="algo-warning-text"></span>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field">
+          <label for="password">Senha</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="off" placeholder="Digite a senha" />
+            <button type="button" id="toggle-password" aria-label="Mostrar senha">
+              <svg id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg id="icon-eye-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+                <line x1="1" y1="1" x2="23" y2="23"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Password strength -->
+        <div class="strength-wrap hidden" id="strength-wrap">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strength-fill"></div>
+          </div>
+          <span class="strength-label" id="strength-label"></span>
+        </div>
+
+        <!-- Password confirm -->
+        <div class="field hidden" id="password-confirm-wrap">
+          <label for="password-confirm">Confirmar senha</label>
+          <input type="password" id="password-confirm" name="password-confirm" autocomplete="off" placeholder="Repita a senha" />
+        </div>
+
+        <!-- Text input -->
+        <div class="field" id="text-input-wrap">
+          <label for="text-input">Texto</label>
+          <textarea id="text-input" name="text-input" rows="5" placeholder="Cole o texto aqui…"></textarea>
+        </div>
+
+        <!-- File input -->
+        <div class="field hidden" id="file-input-wrap">
+          <label for="file-input">Arquivo</label>
+          <div class="file-zone">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="file-zone__icon" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <p class="file-zone__label">Clique para selecionar um arquivo</p>
+            <p class="file-zone__name hidden" id="file-zone-name"></p>
+            <input type="file" id="file-input" name="file-input" />
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" id="submit-btn">
+          <svg id="submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span id="submit-label">Criptografar</span>
+        </button>
+
+        <!-- Spinner -->
+        <div class="hidden" id="spinner" aria-live="polite">
+          <div class="spinner-ring"></div>
+          <span>Processando…</span>
+        </div>
+
+        <!-- Messages -->
+        <p class="msg error hidden" id="error-msg"></p>
+        <p class="msg success hidden" id="success-msg"></p>
+
+        <!-- Output: text -->
+        <div class="field hidden" id="text-output-wrap">
+          <div class="output-header">
+            <label for="text-output">Resultado</label>
+            <button type="button" id="copy-btn">Copiar</button>
+          </div>
+          <textarea id="text-output" name="text-output" rows="5" readonly></textarea>
+        </div>
+
+        <!-- Output: file -->
+        <div class="field hidden" id="file-output-wrap">
+          <p id="file-output-msg"></p>
+          <a id="download-link" class="btn-download" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Baixar arquivo
+          </a>
+        </div>
+
+      </form>
+    </main>
+
+    <footer>
+      <p>100% client-side &mdash; código aberto no <a href="https://github.com" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+
+  </div>
+</body>
+</html>
