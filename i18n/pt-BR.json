@@ -1,0 +1,65 @@
+{
+  "tool.hero.description": "Criptografia client-side no navegador — nenhum dado sai do seu dispositivo",
+
+  "action.legend":  "Ação",
+  "action.encrypt": "Criptografar",
+  "action.decrypt": "Descriptografar",
+
+  "datatype.legend": "Tipo de dado",
+  "datatype.text":   "Texto",
+  "datatype.file":   "Arquivo",
+
+  "algo.label":         "Algoritmo",
+  "algo.aesgcm":        "AES-GCM 256 (recomendado)",
+  "algo.group.legacy":  "Legados — menos seguros",
+  "algo.aescbc":        "AES-CBC (legado)",
+  "algo.tripledes":     "TripleDES (legado)",
+  "algo.rabbit":        "Rabbit (legado)",
+
+  "algo.warn.aescbc":    "AES-CBC não autentica os dados — vulnerável a adulteração e padding oracle. Use apenas para compatibilidade com dados já cifrados.",
+  "algo.warn.tripledes": "TripleDES tem chave efetiva de ~112 bits e é considerado legado pelo NIST desde 2017.",
+  "algo.warn.rabbit":    "Rabbit não autentica os dados — adulterações passam silenciosamente.",
+
+  "pwd.label":             "Senha",
+  "pwd.placeholder":       "Digite a senha",
+  "pwd.aria.show":         "Mostrar senha",
+  "pwd.aria.hide":         "Ocultar senha",
+  "pwd.confirm.label":      "Confirmar senha",
+  "pwd.confirm.placeholder":"Repita a senha",
+
+  "text.label":       "Texto",
+  "text.placeholder": "Cole o texto aqui…",
+
+  "file.label":      "Arquivo",
+  "file.zone.label": "Clique para selecionar um arquivo",
+
+  "submit.encrypt": "Criptografar",
+  "submit.decrypt": "Descriptografar",
+  "spinner.text":   "Processando…",
+
+  "output.label":     "Resultado",
+  "copy.btn":         "Copiar",
+  "copy.done":        "Copiado!",
+  "download.btn":     "Baixar arquivo",
+  "output.file.ready":"Pronto: {name}",
+
+  "strength.weak":       "Fraca",
+  "strength.medium":     "Média",
+  "strength.strong":     "Forte",
+  "strength.very_strong":"Muito forte",
+
+  "error.pwd.required":  "A senha é obrigatória.",
+  "error.pwd.mismatch":  "As senhas não coincidem.",
+  "error.file.required": "Selecione um arquivo.",
+  "error.text.required": "Insira o texto.",
+  "error.invalid.data":  "Dados inválidos ou corrompidos.",
+  "error.decrypt.failed":"Descriptografia falhou. Verifique a senha e tente novamente.",
+  "error.file.read":     "Erro ao ler o arquivo.",
+  "error.file.algo":     "Criptografia de arquivos só é suportada com AES-GCM. Selecione AES-GCM para arquivos.",
+  "error.unexpected":    "Ocorreu um erro inesperado.",
+
+  "success.text.encrypt": "Texto criptografado com sucesso.",
+  "success.text.decrypt": "Texto descriptografado com sucesso.",
+  "success.file.encrypt": "Arquivo criptografado com sucesso.",
+  "success.file.decrypt": "Arquivo descriptografado com sucesso."
+}

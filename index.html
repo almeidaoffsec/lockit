@@ -15,7 +15,7 @@
           crossorigin="anonymous" defer></script>
   <script src="script.js" defer></script>
 </head>
-<body data-page="tools">
+<body data-page="tools" data-i18n-src="./i18n/">
 
   <div id="site-header"></div>
 
@@ -24,9 +24,9 @@
 
       <!-- ============ HERO ============ -->
       <section class="hero">
-        <span class="label">almeidaoffsec / ferramentas</span>
+        <span class="label" data-i18n="tool.hero.label">Ferramenta</span>
         <h1>Lockit</h1>
-        <p class="subtitle">Criptografia client-side no navegador — nenhum dado sai do seu dispositivo</p>
+        <p class="subtitle" data-i18n="tool.hero.description">Criptografia client-side no navegador — nenhum dado sai do seu dispositivo</p>
       </section>
 
       <!-- ============ TOOL CARD ============ -->
@@ -35,23 +35,23 @@
 
           <!-- Action -->
           <fieldset class="toggle-group">
-            <legend>Ação</legend>
+            <legend data-i18n="action.legend">Ação</legend>
             <div class="toggle-pill">
               <input type="radio" name="action" id="action-encrypt" value="encrypt" checked />
-              <label for="action-encrypt">Criptografar</label>
+              <label for="action-encrypt" data-i18n="action.encrypt">Criptografar</label>
               <input type="radio" name="action" id="action-decrypt" value="decrypt" />
-              <label for="action-decrypt">Descriptografar</label>
+              <label for="action-decrypt" data-i18n="action.decrypt">Descriptografar</label>
             </div>
           </fieldset>
 
           <!-- Data type -->
           <fieldset class="toggle-group">
-            <legend>Tipo de dado</legend>
+            <legend data-i18n="datatype.legend">Tipo de dado</legend>
             <div class="toggle-pill">
               <input type="radio" name="datatype" id="datatype-text" value="text" checked />
-              <label for="datatype-text">Texto</label>
+              <label for="datatype-text" data-i18n="datatype.text">Texto</label>
               <input type="radio" name="datatype" id="datatype-file" value="file" />
-              <label for="datatype-file">Arquivo</label>
+              <label for="datatype-file" data-i18n="datatype.file">Arquivo</label>
             </div>
           </fieldset>
 
@@ -59,13 +59,13 @@
 
           <!-- Algorithm -->
           <div class="field">
-            <label for="algorithm">Algoritmo</label>
+            <label for="algorithm" data-i18n="algo.label">Algoritmo</label>
             <select id="algorithm" name="algorithm">
-              <option value="aes-gcm" selected>AES-GCM 256 (recomendado)</option>
-              <optgroup label="Legados — menos seguros">
-                <option value="aes-cbc">AES-CBC (legado)</option>
-                <option value="tripledes">TripleDES (legado)</option>
-                <option value="rabbit">Rabbit (legado)</option>
+              <option value="aes-gcm" selected data-i18n="algo.aesgcm">AES-GCM 256 (recomendado)</option>
+              <optgroup id="algo-optgroup" label="Legados — menos seguros">
+                <option value="aes-cbc" data-i18n="algo.aescbc">AES-CBC (legado)</option>
+                <option value="tripledes" data-i18n="algo.tripledes">TripleDES (legado)</option>
+                <option value="rabbit" data-i18n="algo.rabbit">Rabbit (legado)</option>
               </optgroup>
             </select>
             <div class="algo-warning hidden" id="algo-warning" role="alert">
@@ -80,9 +80,10 @@
 
           <!-- Password -->
           <div class="field">
-            <label for="password">Senha</label>
+            <label for="password" data-i18n="pwd.label">Senha</label>
             <div class="password-wrap">
-              <input type="password" id="password" name="password" autocomplete="off" placeholder="Digite a senha" />
+              <input type="password" id="password" name="password" autocomplete="off"
+                     placeholder="Digite a senha" data-i18n-placeholder="pwd.placeholder" />
               <button type="button" id="toggle-password" aria-label="Mostrar senha">
                 <svg id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
@@ -107,26 +108,28 @@
 
           <!-- Password confirm -->
           <div class="field hidden" id="password-confirm-wrap">
-            <label for="password-confirm">Confirmar senha</label>
-            <input type="password" id="password-confirm" name="password-confirm" autocomplete="off" placeholder="Repita a senha" />
+            <label for="password-confirm" data-i18n="pwd.confirm.label">Confirmar senha</label>
+            <input type="password" id="password-confirm" name="password-confirm" autocomplete="off"
+                   placeholder="Repita a senha" data-i18n-placeholder="pwd.confirm.placeholder" />
           </div>
 
           <!-- Text input -->
           <div class="field" id="text-input-wrap">
-            <label for="text-input">Texto</label>
-            <textarea id="text-input" name="text-input" rows="5" placeholder="Cole o texto aqui…"></textarea>
+            <label for="text-input" data-i18n="text.label">Texto</label>
+            <textarea id="text-input" name="text-input" rows="5"
+                      placeholder="Cole o texto aqui…" data-i18n-placeholder="text.placeholder"></textarea>
           </div>
 
           <!-- File input -->
           <div class="field hidden" id="file-input-wrap">
-            <label for="file-input">Arquivo</label>
+            <label for="file-input" data-i18n="file.label">Arquivo</label>
             <div class="file-zone">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="file-zone__icon" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="17 8 12 3 7 8"/>
                 <line x1="12" y1="3" x2="12" y2="15"/>
               </svg>
-              <p class="file-zone__label">Clique para selecionar um arquivo</p>
+              <p class="file-zone__label" data-i18n="file.zone.label">Clique para selecionar um arquivo</p>
               <p class="file-zone__name hidden" id="file-zone-name"></p>
               <input type="file" id="file-input" name="file-input" />
             </div>
@@ -138,13 +141,13 @@
               <rect x="3" y="11" width="18" height="11" rx="2"/>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
             </svg>
-            <span id="submit-label">Criptografar</span>
+            <span id="submit-label" data-i18n="submit.encrypt">Criptografar</span>
           </button>
 
           <!-- Spinner -->
           <div class="hidden" id="spinner" aria-live="polite">
             <div class="spinner-ring"></div>
-            <span>Processando…</span>
+            <span data-i18n="spinner.text">Processando…</span>
           </div>
 
           <!-- Messages -->
@@ -154,8 +157,8 @@
           <!-- Output: text -->
           <div class="field hidden" id="text-output-wrap">
             <div class="output-header">
-              <label for="text-output">Resultado</label>
-              <button type="button" id="copy-btn" class="btn-secondary">Copiar</button>
+              <label for="text-output" data-i18n="output.label">Resultado</label>
+              <button type="button" id="copy-btn" class="btn-secondary" data-i18n="copy.btn">Copiar</button>
             </div>
             <div class="terminal-block">
               <div class="terminal-header">
@@ -177,7 +180,7 @@
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              Baixar arquivo
+              <span data-i18n="download.btn">Baixar arquivo</span>
             </a>
           </div>
 
@@ -190,5 +193,6 @@
   <div id="site-footer"></div>
 
   <script src="https://cdn.jsdelivr.net/gh/almeidaoffsec/design-system@main/js/site-chrome.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/gh/almeidaoffsec/design-system@main/js/i18n.js"></script>
 </body>
 </html>

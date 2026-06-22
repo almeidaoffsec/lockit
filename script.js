@@ -4,6 +4,41 @@ const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const IV_BYTES = 12;
 
+// ── i18n ──────────────────────────────────────────────────────────────────────
+
+let i18nDict = {
+  'submit.encrypt':    'Criptografar',
+  'submit.decrypt':    'Descriptografar',
+  'pwd.aria.show':     'Mostrar senha',
+  'pwd.aria.hide':     'Ocultar senha',
+  'copy.btn':          'Copiar',
+  'copy.done':         'Copiado!',
+  'strength.weak':     'Fraca',
+  'strength.medium':   'Média',
+  'strength.strong':   'Forte',
+  'strength.very_strong': 'Muito forte',
+  'error.pwd.required':  'A senha é obrigatória.',
+  'error.pwd.mismatch':  'As senhas não coincidem.',
+  'error.file.required': 'Selecione um arquivo.',
+  'error.text.required': 'Insira o texto.',
+  'error.invalid.data':  'Dados inválidos ou corrompidos.',
+  'error.decrypt.failed':'Descriptografia falhou. Verifique a senha e tente novamente.',
+  'error.file.read':     'Erro ao ler o arquivo.',
+  'error.file.algo':     'Criptografia de arquivos só é suportada com AES-GCM. Selecione AES-GCM para arquivos.',
+  'error.unexpected':    'Ocorreu um erro inesperado.',
+  'success.text.encrypt':'Texto criptografado com sucesso.',
+  'success.text.decrypt':'Texto descriptografado com sucesso.',
+  'success.file.encrypt':'Arquivo criptografado com sucesso.',
+  'success.file.decrypt':'Arquivo descriptografado com sucesso.',
+  'output.file.ready':   'Pronto: {name}',
+  'algo.warn.aescbc':    'AES-CBC não autentica os dados — vulnerável a adulteração e padding oracle. Use apenas para compatibilidade com dados já cifrados.',
+  'algo.warn.tripledes': 'TripleDES tem chave efetiva de ~112 bits e é considerado legado pelo NIST desde 2017.',
+  'algo.warn.rabbit':    'Rabbit não autentica os dados — adulterações passam silenciosamente.',
+  'algo.group.legacy':   'Legados — menos seguros',
+};
+
+const tr = (key) => (i18nDict[key] !== undefined ? i18nDict[key] : key);
+
 // ── DOM refs ──────────────────────────────────────────────────────────────────
 
 const form          = document.getElementById('main-form');
@@ -42,6 +77,14 @@ const spinner        = document.getElementById('spinner');
 const errorMsg       = document.getElementById('error-msg');
 const successMsg     = document.getElementById('success-msg');
 
+// ── Algorithm warning keys ────────────────────────────────────────────────────
+
+const ALGO_WARNING_KEYS = {
+  'aes-cbc':   'algo.warn.aescbc',
+  'tripledes': 'algo.warn.tripledes',
+  'rabbit':    'algo.warn.rabbit',
+};
+
 // ── UI state helpers ──────────────────────────────────────────────────────────
 
 function getAction()   { return form.querySelector('input[name="action"]:checked').value; }
@@ -54,7 +97,7 @@ function updateUI() {
   textInputWrap.classList.toggle('hidden', !isText);
   fileInputWrap.classList.toggle('hidden', isText);
 
-  submitLabel.textContent = isEncrypt ? 'Criptografar' : 'Descriptografar';
+  submitLabel.textContent = tr(isEncrypt ? 'submit.encrypt' : 'submit.decrypt');
 
   confirmWrap.classList.toggle('hidden', !isEncrypt);
   if (!isEncrypt) confirmInput.value = '';
@@ -122,7 +165,7 @@ async function encryptAesGcm(plainBuffer, password) {
 
 async function decryptAesGcm(cipherBuffer, password) {
   const data = new Uint8Array(cipherBuffer);
-  if (data.length < SALT_BYTES + IV_BYTES + 1) throw new Error('Dados inválidos ou corrompidos.');
+  if (data.length < SALT_BYTES + IV_BYTES + 1) throw new Error(tr('error.invalid.data'));
 
   const salt    = data.slice(0, SALT_BYTES);
   const iv      = data.slice(SALT_BYTES, SALT_BYTES + IV_BYTES);
@@ -132,7 +175,7 @@ async function decryptAesGcm(cipherBuffer, password) {
   try {
     return await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, payload);
   } catch {
-    throw new Error('Descriptografia falhou. Verifique a senha e tente novamente.');
+    throw new Error(tr('error.decrypt.failed'));
   }
 }
 
@@ -155,7 +198,7 @@ function legacyDecrypt(cipherText, password, algorithm) {
   };
   const bytes = handlers[algorithm](cipherText, password);
   const result = bytes.toString(CryptoJS.enc.Utf8);
-  if (!result) throw new Error('Descriptografia falhou. Verifique a senha e tente novamente.');
+  if (!result) throw new Error(tr('error.decrypt.failed'));
   return result;
 }
 
@@ -179,7 +222,7 @@ function readFileAsArrayBuffer(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Erro ao ler o arquivo.'));
+    reader.onerror = () => reject(new Error(tr('error.file.read')));
     reader.readAsArrayBuffer(file);
   });
 }
@@ -199,12 +242,12 @@ form.addEventListener('submit', async (e) => {
   const algorithm = algorithmSel.value;
   const password  = passwordInput.value;
 
-  if (!password) { setError('A senha é obrigatória.'); return; }
+  if (!password) { setError(tr('error.pwd.required')); return; }
   if (action === 'encrypt' && password !== confirmInput.value) {
-    setError('As senhas não coincidem.'); return;
+    setError(tr('error.pwd.mismatch')); return;
   }
-  if (datatype === 'file' && !fileInput.files[0]) { setError('Selecione um arquivo.'); return; }
-  if (datatype === 'text' && !textInput.value.trim()) { setError('Insira o texto.'); return; }
+  if (datatype === 'file' && !fileInput.files[0]) { setError(tr('error.file.required')); return; }
+  if (datatype === 'text' && !textInput.value.trim()) { setError(tr('error.text.required')); return; }
 
   setLoading(true);
 
@@ -218,7 +261,7 @@ form.addEventListener('submit', async (e) => {
       await handleFile(action, algorithm, password, fileInput.files[0]);
     }
   } catch (err) {
-    setError(err.message || 'Ocorreu um erro inesperado.');
+    setError(err.message || tr('error.unexpected'));
   } finally {
     setLoading(false);
   }
@@ -245,12 +288,12 @@ async function handleText(action, algorithm, password) {
   }
 
   textOutputWrap.classList.remove('hidden');
-  setSuccess(action === 'encrypt' ? 'Texto criptografado com sucesso.' : 'Texto descriptografado com sucesso.');
+  setSuccess(tr(action === 'encrypt' ? 'success.text.encrypt' : 'success.text.decrypt'));
 }
 
 async function handleFile(action, algorithm, password, file) {
   if (algorithm !== 'aes-gcm') {
-    setError('Criptografia de arquivos só é suportada com AES-GCM. Selecione AES-GCM para arquivos.');
+    setError(tr('error.file.algo'));
     return;
   }
 
@@ -269,18 +312,12 @@ async function handleFile(action, algorithm, password, file) {
   const url  = URL.createObjectURL(blob);
   downloadLink.href = url;
   downloadLink.download = downloadName;
-  fileOutputMsg.textContent = `Pronto: ${downloadName}`;
+  fileOutputMsg.textContent = tr('output.file.ready').replace('{name}', downloadName);
   fileOutputWrap.classList.remove('hidden');
-  setSuccess(action === 'encrypt' ? 'Arquivo criptografado com sucesso.' : 'Arquivo descriptografado com sucesso.');
+  setSuccess(tr(action === 'encrypt' ? 'success.file.encrypt' : 'success.file.decrypt'));
 }
 
 // ── Password strength ─────────────────────────────────────────────────────────
-
-const ALGO_WARNINGS = {
-  'aes-cbc':   'AES-CBC não autentica os dados — vulnerável a adulteração e padding oracle. Use apenas para compatibilidade com dados já cifrados.',
-  'tripledes': 'TripleDES tem chave efetiva de ~112 bits e é considerado legado pelo NIST desde 2017.',
-  'rabbit':    'Rabbit não autentica os dados — adulterações passam silenciosamente.',
-};
 
 function passwordStrength(pwd) {
   if (!pwd) return null;
@@ -293,10 +330,10 @@ function passwordStrength(pwd) {
   if (/[0-9]/.test(pwd)) score++;
   if (/[^A-Za-z0-9]/.test(pwd)) score++;
 
-  if (score <= 2) return { cls: 'weak',        label: 'Fraca' };
-  if (score <= 4) return { cls: 'medium',       label: 'Média' };
-  if (score <= 5) return { cls: 'strong',       label: 'Forte' };
-  return           { cls: 'very-strong',  label: 'Muito forte' };
+  if (score <= 2) return { cls: 'weak',       label: tr('strength.weak') };
+  if (score <= 4) return { cls: 'medium',      label: tr('strength.medium') };
+  if (score <= 5) return { cls: 'strong',      label: tr('strength.strong') };
+  return           { cls: 'very-strong',  label: tr('strength.very_strong') };
 }
 
 function updateStrength() {
@@ -317,7 +354,7 @@ function updateStrength() {
 togglePwdBtn.addEventListener('click', () => {
   const isPassword = passwordInput.type === 'password';
   passwordInput.type = isPassword ? 'text' : 'password';
-  togglePwdBtn.setAttribute('aria-label', isPassword ? 'Ocultar senha' : 'Mostrar senha');
+  togglePwdBtn.setAttribute('aria-label', tr(isPassword ? 'pwd.aria.hide' : 'pwd.aria.show'));
   iconEye.classList.toggle('hidden', isPassword);
   iconEyeOff.classList.toggle('hidden', !isPassword);
 });
@@ -336,20 +373,49 @@ fileInput.addEventListener('change', () => {
 copyBtn.addEventListener('click', async () => {
   if (!textOutput.value) return;
   await navigator.clipboard.writeText(textOutput.value);
-  const original = copyBtn.textContent;
-  copyBtn.textContent = 'Copiado!';
-  setTimeout(() => { copyBtn.textContent = original; }, 1500);
+  copyBtn.textContent = tr('copy.done');
+  setTimeout(() => { copyBtn.textContent = tr('copy.btn'); }, 1500);
 });
 
 passwordInput.addEventListener('input', updateStrength);
 
 algorithmSel.addEventListener('change', () => {
-  const warning = ALGO_WARNINGS[algorithmSel.value];
-  algoWarning.classList.toggle('hidden', !warning);
-  algoWarningTxt.textContent = warning ?? '';
+  const key = ALGO_WARNING_KEYS[algorithmSel.value];
+  algoWarning.classList.toggle('hidden', !key);
+  algoWarningTxt.textContent = key ? tr(key) : '';
 });
 
 actionRadios.forEach(r  => r.addEventListener('change', updateUI));
 datatypeRadios.forEach(r => r.addEventListener('change', updateUI));
+
+// ── i18n integration ──────────────────────────────────────────────────────────
+
+document.addEventListener('i18n:ready', function (e) {
+  i18nDict = e.detail.dict;
+
+  // placeholders (data-i18n-placeholder not handled by i18n.js)
+  passwordInput.placeholder = tr('pwd.placeholder');
+  confirmInput.placeholder  = tr('pwd.confirm.placeholder');
+  textInput.placeholder     = tr('text.placeholder');
+
+  // optgroup label attribute (can't use data-i18n on an attribute)
+  const optgroup = document.getElementById('algo-optgroup');
+  if (optgroup) optgroup.label = tr('algo.group.legacy');
+
+  // re-apply dynamic UI text
+  updateUI();
+
+  // toggle password aria-label
+  const isVisible = passwordInput.type === 'text';
+  togglePwdBtn.setAttribute('aria-label', tr(isVisible ? 'pwd.aria.hide' : 'pwd.aria.show'));
+
+  // algo warning (if currently visible)
+  const key = ALGO_WARNING_KEYS[algorithmSel.value];
+  algoWarning.classList.toggle('hidden', !key);
+  algoWarningTxt.textContent = key ? tr(key) : '';
+
+  // strength label (if currently visible)
+  updateStrength();
+});
 
 updateUI();

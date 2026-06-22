@@ -1,0 +1,65 @@
+{
+  "tool.hero.description": "Client-side encryption in the browser — no data leaves your device",
+
+  "action.legend":  "Action",
+  "action.encrypt": "Encrypt",
+  "action.decrypt": "Decrypt",
+
+  "datatype.legend": "Data type",
+  "datatype.text":   "Text",
+  "datatype.file":   "File",
+
+  "algo.label":         "Algorithm",
+  "algo.aesgcm":        "AES-GCM 256 (recommended)",
+  "algo.group.legacy":  "Legacy — less secure",
+  "algo.aescbc":        "AES-CBC (legacy)",
+  "algo.tripledes":     "TripleDES (legacy)",
+  "algo.rabbit":        "Rabbit (legacy)",
+
+  "algo.warn.aescbc":    "AES-CBC does not authenticate data — vulnerable to tampering and padding oracle attacks. Use only for compatibility with already-encrypted data.",
+  "algo.warn.tripledes": "TripleDES has an effective key size of ~112 bits and has been considered legacy by NIST since 2017.",
+  "algo.warn.rabbit":    "Rabbit does not authenticate data — tampering passes silently.",
+
+  "pwd.label":             "Password",
+  "pwd.placeholder":       "Enter password",
+  "pwd.aria.show":         "Show password",
+  "pwd.aria.hide":         "Hide password",
+  "pwd.confirm.label":      "Confirm password",
+  "pwd.confirm.placeholder":"Repeat password",
+
+  "text.label":       "Text",
+  "text.placeholder": "Paste your text here…",
+
+  "file.label":      "File",
+  "file.zone.label": "Click to select a file",
+
+  "submit.encrypt": "Encrypt",
+  "submit.decrypt": "Decrypt",
+  "spinner.text":   "Processing…",
+
+  "output.label":     "Result",
+  "copy.btn":         "Copy",
+  "copy.done":        "Copied!",
+  "download.btn":     "Download file",
+  "output.file.ready":"Ready: {name}",
+
+  "strength.weak":       "Weak",
+  "strength.medium":     "Medium",
+  "strength.strong":     "Strong",
+  "strength.very_strong":"Very strong",
+
+  "error.pwd.required":  "Password is required.",
+  "error.pwd.mismatch":  "Passwords do not match.",
+  "error.file.required": "Select a file.",
+  "error.text.required": "Enter the text.",
+  "error.invalid.data":  "Invalid or corrupted data.",
+  "error.decrypt.failed":"Decryption failed. Check your password and try again.",
+  "error.file.read":     "Error reading the file.",
+  "error.file.algo":     "File encryption is only supported with AES-GCM. Select AES-GCM for files.",
+  "error.unexpected":    "An unexpected error occurred.",
+
+  "success.text.encrypt": "Text encrypted successfully.",
+  "success.text.decrypt": "Text decrypted successfully.",
+  "success.file.encrypt": "File encrypted successfully.",
+  "success.file.decrypt": "File decrypted successfully."
+}
